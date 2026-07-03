@@ -25,6 +25,19 @@ class TeamDetail extends Component
         $this->team = $team;
     }
 
+    public function render()
+    {
+        return view('livewire.admin.team-detail', [
+            'team' => $this->team->fresh(),
+            'members' => $this->team->users()->orderBy('surname')->orderBy('forenames')->get(),
+            'candidates' => User::query()
+                ->whereDoesntHave('teams', fn ($q) => $q->whereKey($this->team->id))
+                ->orderBy('surname')
+                ->orderBy('forenames')
+                ->get(),
+        ]);
+    }
+
     public function addUser(): void
     {
         $this->validate([
@@ -62,18 +75,5 @@ class TeamDetail extends Component
 
         Flux::modal('remove-member')->close();
         Flux::toast('User removed from team.', variant: 'success');
-    }
-
-    public function render()
-    {
-        return view('livewire.admin.team-detail', [
-            'team' => $this->team->fresh(),
-            'members' => $this->team->users()->orderBy('surname')->orderBy('forenames')->get(),
-            'candidates' => User::query()
-                ->whereDoesntHave('teams', fn ($q) => $q->whereKey($this->team->id))
-                ->orderBy('surname')
-                ->orderBy('forenames')
-                ->get(),
-        ]);
     }
 }

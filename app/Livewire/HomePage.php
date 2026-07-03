@@ -66,6 +66,21 @@ class HomePage extends Component
         }
     }
 
+    public function render()
+    {
+        return view('livewire.home-page', [
+            'userTeams' => auth()->user()->teams()->orderBy('name')->get(),
+            'allTeams' => Team::query()->orderBy('name')->get(),
+            'osTypeOptions' => OsType::cases(),
+            'graceUnitOptions' => GraceUnit::cases(),
+            'existingLocations' => Server::query()
+                ->whereNotNull('location')
+                ->distinct()
+                ->orderBy('location')
+                ->pluck('location'),
+        ]);
+    }
+
     public function updatingFilter(): void
     {
         $this->resetAllPages();
@@ -280,21 +295,6 @@ class HomePage extends Component
     public function userIsInAnyTeam(): bool
     {
         return auth()->user()->teams()->exists();
-    }
-
-    public function render()
-    {
-        return view('livewire.home-page', [
-            'userTeams' => auth()->user()->teams()->orderBy('name')->get(),
-            'allTeams' => Team::query()->orderBy('name')->get(),
-            'osTypeOptions' => OsType::cases(),
-            'graceUnitOptions' => GraceUnit::cases(),
-            'existingLocations' => Server::query()
-                ->whereNotNull('location')
-                ->distinct()
-                ->orderBy('location')
-                ->pluck('location'),
-        ]);
     }
 
     private function resetAllPages(): void

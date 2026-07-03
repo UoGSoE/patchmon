@@ -35,6 +35,11 @@ class Activity extends Component
 
     public $serverSearch = '';
 
+    public function render()
+    {
+        return view('livewire.admin.activity');
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -91,11 +96,6 @@ class Activity extends Component
             ->orderBy('name')
             ->limit(20)
             ->get();
-    }
-
-    public function render()
-    {
-        return view('livewire.admin.activity');
     }
 
     private function applyFilters(Builder $query): Builder

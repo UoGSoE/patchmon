@@ -51,6 +51,14 @@ class ImportServers extends Component
         $this->grace_units = GraceUnit::Days->value;
     }
 
+    public function render()
+    {
+        return view('livewire.import-servers', [
+            'teams' => Team::query()->orderBy('name')->get(),
+            'graceUnitOptions' => GraceUnit::cases(),
+        ]);
+    }
+
     public function updatedFirstRowIsHeader(): void
     {
         if ($this->file !== null) {
@@ -225,13 +233,5 @@ class ImportServers extends Component
         }
 
         return ! auth()->user()->teams()->where('teams.id', $this->team_id)->exists();
-    }
-
-    public function render()
-    {
-        return view('livewire.import-servers', [
-            'teams' => Team::query()->orderBy('name')->get(),
-            'graceUnitOptions' => GraceUnit::cases(),
-        ]);
     }
 }

@@ -42,6 +42,66 @@ class ServerDetail extends Component
         $this->patchedAt = now()->format('Y-m-d\TH:i');
     }
 
+    public function render()
+    {
+        return view('livewire.server-detail', [
+            'recentPatchEvents' => $this->server->patchEvents()
+                ->with('patchedBy')
+                ->latest('patched_at')
+                ->limit(20)
+                ->get(),
+            'recordPatchUrl' => route('record-patch', $this->server->patch_token),
+            'teams' => auth()->user()->teams()->orderBy('name')->get(),
+            'osTypeOptions' => OsType::cases(),
+            'graceUnitOptions' => GraceUnit::cases(),
+            'existingLocations' => Server::query()
+                ->whereNotNull('location')
+                ->distinct()
+                ->orderBy('location')
+                ->pluck('location'),
+        ]);
+    }
+
+    public function updatedSilenced(bool $value): void
+    {
+        $this->authorize('update', $this->server);
+
+        if ($value) {
+            $this->validateSilenceWindow();
+            [$from, $until] = $this->silenceWindowFromPickedRange();
+            $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
+            Flux::toast('Server silenced.', variant: 'success');
+
+            return;
+        }
+        $this->server->unsilence(auth()->user(), request()->ip());
+        $this->silenceReason = null;
+        $this->silenceUntil = now()->format('Y-m-d').'/'.now()->addDay()->format('Y-m-d');
+        Flux::toast('Server unsilenced.', variant: 'success');
+    }
+
+    public function updatedSilenceUntil(): void
+    {
+        if (! $this->silenced) {
+            return;
+        }
+        $this->authorize('update', $this->server);
+        $this->validateSilenceWindow();
+        [$from, $until] = $this->silenceWindowFromPickedRange();
+        $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
+    }
+
+    public function updatedSilenceReason(): void
+    {
+        if (! $this->silenced) {
+            return;
+        }
+        $this->authorize('update', $this->server);
+        $this->validate(['silenceReason' => ['nullable', 'string', 'max:255']]);
+        [$from, $until] = $this->silenceWindowFromPickedRange();
+        $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
+    }
+
     public function recordPatch(): void
     {
         $this->authorize('update', $this->server);
@@ -85,46 +145,6 @@ class ServerDetail extends Component
         Flux::toast('Server updated.', variant: 'success');
 
         $this->server = $this->server->fresh();
-    }
-
-    public function updatedSilenced(bool $value): void
-    {
-        $this->authorize('update', $this->server);
-
-        if ($value) {
-            $this->validateSilenceWindow();
-            [$from, $until] = $this->silenceWindowFromPickedRange();
-            $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
-            Flux::toast('Server silenced.', variant: 'success');
-
-            return;
-        }
-        $this->server->unsilence(auth()->user(), request()->ip());
-        $this->silenceReason = null;
-        $this->silenceUntil = now()->format('Y-m-d').'/'.now()->addDay()->format('Y-m-d');
-        Flux::toast('Server unsilenced.', variant: 'success');
-    }
-
-    public function updatedSilenceUntil(): void
-    {
-        if (! $this->silenced) {
-            return;
-        }
-        $this->authorize('update', $this->server);
-        $this->validateSilenceWindow();
-        [$from, $until] = $this->silenceWindowFromPickedRange();
-        $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
-    }
-
-    public function updatedSilenceReason(): void
-    {
-        if (! $this->silenced) {
-            return;
-        }
-        $this->authorize('update', $this->server);
-        $this->validate(['silenceReason' => ['nullable', 'string', 'max:255']]);
-        [$from, $until] = $this->silenceWindowFromPickedRange();
-        $this->server->silenceBetween($from, $until, $this->silenceReason, auth()->user(), request()->ip());
     }
 
     public function delete()
@@ -219,26 +239,6 @@ class ServerDetail extends Component
                     }
                 },
             ],
-        ]);
-    }
-
-    public function render()
-    {
-        return view('livewire.server-detail', [
-            'recentPatchEvents' => $this->server->patchEvents()
-                ->with('patchedBy')
-                ->latest('patched_at')
-                ->limit(20)
-                ->get(),
-            'recordPatchUrl' => route('record-patch', $this->server->patch_token),
-            'teams' => auth()->user()->teams()->orderBy('name')->get(),
-            'osTypeOptions' => OsType::cases(),
-            'graceUnitOptions' => GraceUnit::cases(),
-            'existingLocations' => Server::query()
-                ->whereNotNull('location')
-                ->distinct()
-                ->orderBy('location')
-                ->pluck('location'),
         ]);
     }
 }

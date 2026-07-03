@@ -23,6 +23,14 @@ class MySettings extends Component
 
     public ?string $revokingTokenName = null;
 
+    public function render()
+    {
+        return view('livewire.my-settings', [
+            'user' => auth()->user()->fresh(),
+            'apiTokens' => auth()->user()->tokens()->latest()->get(),
+        ]);
+    }
+
     public function openCreateToken(): void
     {
         $this->tokenName = '';
@@ -80,13 +88,5 @@ class MySettings extends Component
 
         $this->revokingTokenId = null;
         $this->revokingTokenName = null;
-    }
-
-    public function render()
-    {
-        return view('livewire.my-settings', [
-            'user' => auth()->user()->fresh(),
-            'apiTokens' => auth()->user()->tokens()->latest()->get(),
-        ]);
     }
 }
