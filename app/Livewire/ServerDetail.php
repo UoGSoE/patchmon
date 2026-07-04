@@ -8,6 +8,7 @@ use App\Events\ActivityOccurred;
 use App\Jobs\RecordPatchEvent;
 use App\Livewire\Forms\ServerForm;
 use App\Models\Server;
+use App\Rules\SilenceWindow;
 use Flux\Flux;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -214,31 +215,7 @@ class ServerDetail extends Component
     private function validateSilenceWindow(): void
     {
         $this->validate([
-            'silenceUntil' => [
-                'required',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    [$startDate, $endDate] = $this->silenceRangeDates();
-
-                    if (! $startDate || ! $endDate || ! strtotime($startDate) || ! strtotime($endDate)) {
-                        $fail('Pick a start and end date.');
-
-                        return;
-                    }
-
-                    $start = Carbon::parse($startDate)->startOfDay();
-                    $end = Carbon::parse($endDate)->endOfDay();
-
-                    if ($end->isPast()) {
-                        $fail('End date must be today or later.');
-
-                        return;
-                    }
-
-                    if ($end->lessThan($start)) {
-                        $fail('End date must be on or after start date.');
-                    }
-                },
-            ],
+            'silenceUntil' => ['required', new SilenceWindow(...$this->silenceRangeDates())],
         ]);
     }
 }

@@ -104,6 +104,7 @@ it('unsilences the server when a team member flips the toggle off', function () 
     $team = Team::factory()->create();
     $team->users()->attach($owner);
     $server = Server::factory()->forTeam($team, $owner)->silenced()->create();
+    expect($server->silenced_until)->not->toBeNull();
 
     Livewire::actingAs($owner)
         ->test(ServerDetail::class, ['server' => $server])
@@ -128,7 +129,6 @@ it('silences the server with the picked start and end when a preset delivers the
         ->set('silenceUntil', [
             'start' => $start->toDateString(),
             'end' => $end->toDateString(),
-            'preset' => 'next7Days',
         ]);
 
     $server->refresh();
@@ -339,6 +339,22 @@ it('clears the location when the edit form sets it to null', function () {
         ->assertHasNoErrors();
 
     expect($server->fresh()->location)->toBeNull();
+});
+
+it('rejects an edit with an over-long location and keeps the original', function () {
+    $owner = User::factory()->create();
+    $team = Team::factory()->create();
+    $team->users()->attach($owner);
+    $server = Server::factory()->forTeam($team, $owner)->create(['location' => 'Building-B']);
+
+    Livewire::actingAs($owner)
+        ->test(ServerDetail::class, ['server' => $server])
+        ->call('openEdit')
+        ->set('form.location', str_repeat('x', 256))
+        ->call('save')
+        ->assertHasErrors(['form.location']);
+
+    expect($server->fresh()->location)->toBe('Building-B');
 });
 
 it('rejects a record-patch attempt with a future date or over-long notes and records nothing', function () {
