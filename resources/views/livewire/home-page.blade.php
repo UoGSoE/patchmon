@@ -1,7 +1,7 @@
 <div>
     <div class="flex items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl">Servers</flux:heading>
+            <flux:heading size="xl" level="1">Servers</flux:heading>
             <flux:text class="mt-2">Overdue servers come to the top so you can see them at a glance.</flux:text>
         </div>
         <div class="flex items-center gap-2">
@@ -32,26 +32,27 @@
                 wire:model.live.debounce.300ms="filter"
                 placeholder="Filter by name, description, or location"
                 icon="magnifying-glass"
+                aria-label="Filter servers"
                 clearable
             />
-            <flux:select wire:model.live="osFilter" placeholder="Any OS">
+            <flux:select wire:model.live="osFilter" placeholder="Any OS" aria-label="Filter by OS">
                 <flux:select.option value="">Any OS</flux:select.option>
                 @foreach ($osTypeOptions as $os)
                     <flux:select.option value="{{ $os->value }}">{{ $os->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model.live="teamFilter" placeholder="Any team">
+            <flux:select wire:model.live="teamFilter" placeholder="Any team" aria-label="Filter by team">
                 <flux:select.option value="">Any team</flux:select.option>
                 @foreach ($allTeams as $team)
                     <flux:select.option value="{{ $team->id }}">{{ $team->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model.live="silencedFilter">
+            <flux:select wire:model.live="silencedFilter" aria-label="Filter by status">
                 <flux:select.option value="">Silenced &amp; active</flux:select.option>
                 <flux:select.option value="active">Active only</flux:select.option>
                 <flux:select.option value="silenced">Silenced only</flux:select.option>
             </flux:select>
-            <flux:select wire:model.live="perPage">
+            <flux:select wire:model.live="perPage" aria-label="Results per page">
                 <flux:select.option value="25">25 per page</flux:select.option>
                 <flux:select.option value="50">50 per page</flux:select.option>
                 <flux:select.option value="100">100 per page</flux:select.option>

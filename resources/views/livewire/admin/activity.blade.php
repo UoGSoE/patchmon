@@ -1,7 +1,7 @@
 <div>
     <div class="flex items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl">Activity log</flux:heading>
+            <flux:heading size="xl" level="1">Activity log</flux:heading>
             <flux:text class="mt-2">Who did what, when, and from where, across the whole estate.</flux:text>
         </div>
     </div>
@@ -11,10 +11,11 @@
             wire:model.live.debounce.300ms="search"
             icon="magnifying-glass"
             placeholder="Search name or server"
+            label="Search"
             class="max-w-xs"
         />
 
-        <flux:select wire:model.live="userId" variant="combobox" :filter="false" placeholder="Any user" clearable>
+        <flux:select wire:model.live="userId" variant="combobox" :filter="false" placeholder="Any user" label="User" clearable>
             <x-slot name="input">
                 <flux:select.input wire:model.live="userSearch" />
             </x-slot>
@@ -26,7 +27,7 @@
             @endforeach
         </flux:select>
 
-        <flux:select wire:model.live="serverId" variant="combobox" :filter="false" placeholder="Any server" clearable>
+        <flux:select wire:model.live="serverId" variant="combobox" :filter="false" placeholder="Any server" label="Server" clearable>
             <x-slot name="input">
                 <flux:select.input wire:model.live="serverSearch" />
             </x-slot>
@@ -38,7 +39,7 @@
             @endforeach
         </flux:select>
 
-        <flux:date-picker wire:model.live="dateRange" mode="range" with-presets placeholder="Any date" />
+        <flux:date-picker wire:model.live="dateRange" mode="range" with-presets placeholder="Any date" label="Date" />
     </div>
 
     <flux:table class="mt-6">

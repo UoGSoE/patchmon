@@ -1,6 +1,6 @@
 <div class="max-w-5xl">
     @if (auth()->user()->is_admin)
-    <flux:heading size="lg">Manage</flux:heading>
+    <flux:heading size="lg" level="1">Manage</flux:heading>
 
     <div class="mt-4 grid gap-4 sm:grid-cols-3">
         <a href="{{ route('admin.teams.index') }}" wire:navigate class="h-full">
@@ -63,7 +63,7 @@
             <div class="flex h-8 items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 Never checked in
                 <flux:tooltip toggleable>
-                    <flux:button icon="information-circle" size="sm" variant="ghost" />
+                    <flux:button icon="information-circle" size="sm" variant="ghost" aria-label="About never checked in" />
                     <flux:tooltip.content class="max-w-[20rem] space-y-2">
                         <p>Servers that exist in Patchmon but have never reported being patched — including ones still being set up and not yet assigned to a team.</p>
                         <p>This can be higher than the "Never" slice of the freshness chart below, which only counts servers already assigned to a team.</p>

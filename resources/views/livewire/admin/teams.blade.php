@@ -1,7 +1,7 @@
 <div class="max-w-4xl">
     <div class="flex items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl">Teams</flux:heading>
+            <flux:heading size="xl" level="1">Teams</flux:heading>
             <flux:text class="mt-2">Create teams, manage who's in them, edit team defaults.</flux:text>
         </div>
         <flux:button wire:click="openCreate" icon="plus">New team</flux:button>

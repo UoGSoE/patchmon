@@ -5,7 +5,7 @@
                 @if ($server->alerting_since)
                     <flux:icon.exclamation-triangle variant="micro" class="text-red-500" />
                 @endif
-                <flux:heading size="xl">{{ $server->name }}</flux:heading>
+                <flux:heading size="xl" level="1">{{ $server->name }}</flux:heading>
                 <flux:badge size="sm" color="{{ $server->os_type->colour() }}">{{ $server->os_type->label() }}</flux:badge>
             </div>
             @if ($server->description)
@@ -77,7 +77,7 @@
             <div class="mt-6">
                 <flux:heading size="sm">Record-patch URL</flux:heading>
                 <flux:text size="sm">Curl this URL when you patch the server. Treat it like a webhook URL.</flux:text>
-                <flux:input class="mt-2 font-mono" readonly :value="$recordPatchUrl" copyable />
+                <flux:input class="mt-2 font-mono" readonly :value="$recordPatchUrl" copyable aria-label="Record-patch URL" />
                 <div class="mt-2 flex items-center justify-between gap-2">
                     @if ($server->patch_token_provisioned_at)
                         <flux:text size="sm">Token provisioned {{ $server->patch_token_provisioned_at->format('j M Y') }}</flux:text>

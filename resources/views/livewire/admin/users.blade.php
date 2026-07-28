@@ -1,7 +1,7 @@
 <div class="max-w-4xl">
     <div class="flex items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl">Users</flux:heading>
+            <flux:heading size="xl" level="1">Users</flux:heading>
             <flux:text class="mt-2">Promote / demote admins, or add a new user to the SSO allowlist.</flux:text>
         </div>
         <flux:button wire:click="openCreate" icon="plus" variant="primary">New user</flux:button>
@@ -16,14 +16,14 @@
                 <span class="flex items-center gap-1">
                     Oversight
                     <flux:tooltip toggleable>
-                        <flux:button icon="information-circle" size="sm" variant="ghost" />
+                        <flux:button icon="information-circle" size="sm" variant="ghost" aria-label="About oversight" />
                         <flux:tooltip.content>
                             Receives the oversight summary and escalation emails.
                         </flux:tooltip.content>
                     </flux:tooltip>
                 </span>
             </flux:table.column>
-            <flux:table.column></flux:table.column>
+            <flux:table.column><span class="sr-only">Actions</span></flux:table.column>
         </flux:table.columns>
         <flux:table.rows>
             @foreach ($users as $user)
@@ -32,13 +32,13 @@
                     <flux:table.cell>{{ $user->email }}</flux:table.cell>
                     <flux:table.cell>
                         @if ($user->is(auth()->user()))
-                            <flux:switch :checked="$user->is_admin" disabled />
+                            <flux:switch :checked="$user->is_admin" disabled aria-label="Admin: {{ $user->full_name }}" />
                         @else
-                            <flux:switch :checked="$user->is_admin" wire:click="toggleAdmin({{ $user->id }})" />
+                            <flux:switch :checked="$user->is_admin" wire:click="toggleAdmin({{ $user->id }})" aria-label="Admin: {{ $user->full_name }}" />
                         @endif
                     </flux:table.cell>
                     <flux:table.cell>
-                        <flux:switch :checked="$user->is_oversight_admin" wire:click="toggleOversightAdmin({{ $user->id }})" />
+                        <flux:switch :checked="$user->is_oversight_admin" wire:click="toggleOversightAdmin({{ $user->id }})" aria-label="Oversight admin: {{ $user->full_name }}" />
                     </flux:table.cell>
                     <flux:table.cell align="end">
                         <div class="flex justify-end gap-1">

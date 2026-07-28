@@ -1,7 +1,7 @@
 <div class="max-w-2xl">
     <div class="flex flex-col md:flex-row items-start justify-between gap-4">
         <div>
-            <flux:heading size="xl">My settings</flux:heading>
+            <flux:heading size="xl" level="1">My settings</flux:heading>
             <flux:text class="mt-2">Manage API tokens you use to script against Patchmon. <flux:link :href="route('api.help')">Examples &amp; docs.</flux:link></flux:text>
         </div>
         <div>

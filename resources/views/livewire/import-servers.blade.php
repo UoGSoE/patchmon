@@ -1,6 +1,6 @@
 <div class="max-w-1/2 space-y-8 p-6">
     <div>
-        <flux:heading size="xl">Bulk import servers</flux:heading>
+        <flux:heading size="xl" level="1">Bulk import servers</flux:heading>
         <flux:text class="mt-1">
             Upload an Excel sheet with one server per row. Columns:
             <flux:separator class="my-2" />
@@ -71,8 +71,8 @@
             <flux:heading size="sm">Grace period</flux:heading>
             <flux:text size="sm">How late can it be before we alert?</flux:text>
             <div class="mt-2 grid gap-3 sm:grid-cols-2">
-                <flux:input wire:model="grace_value" type="number" min="1" />
-                <flux:select wire:model="grace_units">
+                <flux:input wire:model="grace_value" type="number" min="1" aria-label="Grace period value" />
+                <flux:select wire:model="grace_units" aria-label="Grace period units">
                     @foreach ($graceUnitOptions as $unit)
                         <flux:select.option value="{{ $unit->value }}">{{ $unit->label() }}</flux:select.option>
                     @endforeach
@@ -92,6 +92,7 @@
         <flux:file-upload
             wire:model="file"
             accept=".xlsx"
+            aria-label="Upload spreadsheet"
             class="mt-2"
         >
             <flux:file-upload.dropzone
