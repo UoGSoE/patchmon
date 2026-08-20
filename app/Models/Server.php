@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -44,6 +45,7 @@ class Server extends Model
         'notification_email',
         'sender_email',
         'last_patched_at',
+        'last_checkin_at',
         'alerting_since',
         'last_alerted_at',
         'silenced_from',
@@ -69,6 +71,7 @@ class Server extends Model
             'inactive_since' => 'datetime',
             'patch_token_provisioned_at' => 'datetime',
             'last_patched_at' => 'datetime',
+            'last_checkin_at' => 'datetime',
             'alerting_since' => 'datetime',
             'last_alerted_at' => 'datetime',
             'silenced_from' => 'datetime',
@@ -89,6 +92,17 @@ class Server extends Model
     public function patchEvents(): HasMany
     {
         return $this->hasMany(PatchEvent::class);
+    }
+
+    public function checkIns(): HasMany
+    {
+        return $this->hasMany(CheckIn::class);
+    }
+
+    /** @return HasOne<CheckIn, $this> */
+    public function latestCheckIn(): HasOne
+    {
+        return $this->hasOne(CheckIn::class)->latestOfMany();
     }
 
     /**
@@ -185,6 +199,29 @@ class Server extends Model
         ActivityOccurred::dispatch($patchedBy?->id, $this->id, 'Recorded a patch', $sourceIp);
 
         return $patchEvent;
+    }
+
+    /**
+     * Store a daily observed-state check-in and stamp last_checkin_at.
+     * Deliberately never touches last_patched_at or the alerting columns,
+     * in either direction - a check-in is "I'm still here", not "I was patched".
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public function recordCheckIn(array $payload, ?Carbon $at = null): CheckIn
+    {
+        $at ??= now();
+
+        /** @var CheckIn $checkIn */
+        $checkIn = $this->checkIns()->create([
+            'collected_at' => $payload['collected_at'] ?? null,
+            'payload' => $payload,
+        ]);
+
+        $this->last_checkin_at = $at;
+        $this->save();
+
+        return $checkIn;
     }
 
     public function regenerateToken(?User $actor = null, ?string $sourceIp = null): void

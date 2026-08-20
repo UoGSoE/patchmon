@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\DownloadRecordPatchScript;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PatchEventController;
@@ -12,6 +13,7 @@ use App\Livewire\Admin\Teams as AdminTeams;
 use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\AdminDashboard;
 use App\Livewire\ApiHelp;
+use App\Livewire\CheckInReport;
 use App\Livewire\HomePage;
 use App\Livewire\ImportServers;
 use App\Livewire\MySettings;
@@ -28,6 +30,9 @@ Route::post('/record-patch/provision', ProvisionPatchTokenController::class)
 Route::post('/record-patch/{token}', PatchEventController::class)
     ->name('record-patch');
 
+Route::post('/check-in/{token}', CheckInController::class)
+    ->name('check-in');
+
 // Scraped by Prometheus with a static bearer token — no SSO, guarded in the controller.
 Route::get('/metrics', MetricsController::class)->name('metrics');
 
@@ -35,6 +40,7 @@ Route::middleware(AuthenticatedStaff::class)->group(function () {
     Route::get('/', HomePage::class)->name('home');
     Route::get('/servers/{server}', ServerDetail::class)->name('servers.show');
     Route::get('/import', ImportServers::class)->name('import');
+    Route::get('/check-ins', CheckInReport::class)->name('check-ins');
 
     Route::get('/settings', MySettings::class)->name('settings');
     Route::get('/api/help', ApiHelp::class)->name('api.help');

@@ -260,7 +260,7 @@ it('records a PatchEvent for each imported server with a last-patched date', fun
         ->and(PatchEvent::count())->toBe(1);
 });
 
-it('refuses to commit without a team selected', function () {
+it('refuses to commit with a missing team or nonsense cadence settings', function () {
     $alice = User::factory()->create(['is_staff' => true]);
 
     $file = makeXlsxUpload([
@@ -271,8 +271,11 @@ it('refuses to commit without a team selected', function () {
     Livewire::actingAs($alice)
         ->test(ImportServers::class)
         ->set('file', $file)
+        ->set('interval_months', 0)
+        ->set('grace_value', 0)
+        ->set('grace_units', 'fortnights')
         ->call('confirm')
-        ->assertHasErrors(['team_id']);
+        ->assertHasErrors(['team_id', 'interval_months', 'grace_value', 'grace_units']);
 
     expect(Server::count())->toBe(0);
 });

@@ -80,6 +80,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Check-in retention
+    |--------------------------------------------------------------------------
+    |
+    | Daily observed-state check-ins are chatty (one multi-KB payload per
+    | server per day), so history is pruned past this window. The latest
+    | check-in per server is always kept as its last known state.
+    |
+    */
+
+    'checkin_retention_days' => env('PATCHMON_CHECKIN_RETENTION_DAYS', 90),
+
+    /*
+    |--------------------------------------------------------------------------
     | Prometheus metrics endpoint
     |--------------------------------------------------------------------------
     |

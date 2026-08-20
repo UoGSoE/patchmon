@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->preventRequestForgery(except: [
             'record-patch/*',
+            'check-in/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

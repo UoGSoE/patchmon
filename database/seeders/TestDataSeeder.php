@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\GraceUnit;
 use App\Enums\OsType;
 use App\Models\ActivityLog;
+use App\Models\CheckIn;
 use App\Models\EstateSnapshot;
 use App\Models\PatchEvent;
 use App\Models\Server;
@@ -12,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class TestDataSeeder extends Seeder
 {
@@ -44,6 +46,7 @@ class TestDataSeeder extends Seeder
         $this->createNetboxSyncedServers($teams['infra']);
 
         $this->backfillPatchEvents();
+        $this->seedCheckIns();
         $this->seedActivityLog($admin);
         $this->seedEstateSnapshotHistory();
     }
@@ -625,6 +628,112 @@ class TestDataSeeder extends Seeder
                     'last_patched_at' => now()->subDays($i),
                 ]);
         }
+    }
+
+    /**
+     * Daily observed-state check-ins. The check-in script is Linux-only so far,
+     * so only Linux servers report, which is itself the realistic picture.
+     * Most report daily with a few days of history; a handful carry pending
+     * security updates so the report page shows red; a few have gone quiet.
+     */
+    private function seedCheckIns(): void
+    {
+        $linuxServers = Server::query()
+            ->where('os_type', OsType::Linux)
+            ->whereNotNull('team_id')
+            ->whereNull('inactive_since')
+            ->inRandomOrder()
+            ->get();
+
+        // Roughly two-thirds of the Linux estate has the check-in cron installed.
+        $reporting = $linuxServers->take((int) floor($linuxServers->count() * 0.66));
+
+        foreach ($reporting as $index => $server) {
+            $daysOfHistory = rand(1, 3);
+            $securityHeavy = $index % 9 === 0;
+
+            for ($daysAgo = $daysOfHistory; $daysAgo >= 0; $daysAgo--) {
+                $collectedAt = now()->subDays($daysAgo)->subMinutes(rand(0, 120));
+
+                CheckIn::factory()->for($server)->create([
+                    'collected_at' => $collectedAt,
+                    'created_at' => $collectedAt,
+                    'payload' => $this->checkInPayload($server, $collectedAt, $securityHeavy),
+                ]);
+
+                if ($daysAgo === 0) {
+                    $server->update(['last_checkin_at' => $collectedAt]);
+                }
+            }
+        }
+
+        // A few servers that reported for a while then went silent: probably
+        // decommissioned, possibly a broken agent. Feeds the "gone quiet" list.
+        foreach ($linuxServers->slice($reporting->count(), 4) as $server) {
+            $lastHeard = now()->subDays(rand(35, 70));
+
+            CheckIn::factory()->for($server)->create([
+                'collected_at' => $lastHeard,
+                'created_at' => $lastHeard,
+                'payload' => $this->checkInPayload($server, $lastHeard, false),
+            ]);
+
+            $server->update(['last_checkin_at' => $lastHeard]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function checkInPayload(Server $server, Carbon $collectedAt, bool $securityHeavy): array
+    {
+        $services = ['ssh.service', 'cron.service', 'systemd-journald.service', 'systemd-timesyncd.service'];
+        $processes = ['sshd', 'cron', 'systemd', 'systemd-journal'];
+        $containers = [];
+
+        // Role-flavoured services, keyed off the seeded server names.
+        if (str_contains($server->name, '-web-') || str_contains($server->name, 'portal')) {
+            $services[] = 'nginx.service';
+            $processes[] = 'nginx';
+        }
+
+        if (str_contains($server->name, '-db-')) {
+            $services[] = 'postgresql.service';
+            $processes[] = 'postgres';
+        }
+
+        if (str_contains($server->name, 'monitor-')) {
+            $services[] = 'docker.service';
+            $processes = [...$processes, 'dockerd', 'containerd', 'python3'];
+            $containers = [
+                ['name' => 'prometheus', 'image' => 'prom/prometheus:v2.53'],
+                ['name' => 'node-exporter', 'image' => 'prom/node-exporter:v1.8'],
+            ];
+        }
+
+        $pendingSecurity = $securityHeavy ? rand(4, 18) : (rand(1, 100) <= 25 ? rand(1, 3) : 0);
+        $pending = $pendingSecurity + rand(0, 30);
+
+        $updatedToday = rand(1, 100) <= 20
+            ? [['name' => 'libssl3:amd64', 'version' => '3.0.'.rand(10, 16).'-1~deb12u'.rand(1, 4)]]
+            : [];
+
+        return [
+            'fqdn' => $server->name,
+            'os_type' => 'linux',
+            'collected_at' => $collectedAt->toIso8601String(),
+            'os' => ['pretty_name' => 'Debian GNU/Linux 12 (bookworm)', 'kernel' => '6.1.0-'.rand(15, 21).'-amd64'],
+            'services' => $services,
+            'processes' => $processes,
+            'containers' => $containers,
+            'packages' => [
+                'manager' => 'apt',
+                'updated_today' => $updatedToday,
+                'pending_count' => $pending,
+                'pending_security_count' => $pendingSecurity,
+                'lists_age_seconds' => rand(600, 100000),
+            ],
+        ];
     }
 
     private function backfillPatchEvents(): void
