@@ -14,6 +14,12 @@ class FetchNetbox extends Command
 {
     public function handle(): int
     {
+        if (! config('patchmon.netbox.enabled')) {
+            $this->info('Disabled until the NetBox work is revisited.');
+
+            return self::SUCCESS;
+        }
+
         $raw = NetboxClient::make()->rawActiveServers();
 
         $fixture = [

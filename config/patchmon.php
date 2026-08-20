@@ -7,12 +7,15 @@ return [
     | NetBox sync
     |--------------------------------------------------------------------------
     |
-    | Connection details for the NetBox install that acts as the canonical
-    | inventory of the server estate.
+    | Connection details for the NetBox install. Parked: NetBox's data won't
+    | be cleansed for the foreseeable future, so server discovery comes from
+    | self-provisioning instead and the netbox commands decline to run while
+    | 'enabled' is false.
     |
     */
 
     'netbox' => [
+        'enabled' => false,
         'base_url' => env('NETBOX_BASE_URL'),
         'key' => env('NETBOX_API_KEY'),
         'token' => env('NETBOX_API_TOKEN'),

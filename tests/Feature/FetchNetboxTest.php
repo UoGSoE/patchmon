@@ -3,10 +3,23 @@
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
-it('writes the raw netbox set to the gitignored fixture with counts', function () {
+it('declines to run while the netbox work is parked', function () {
+    Storage::fake('netbox');
+    Http::fake();
+
+    $this->artisan('netbox:fetch')
+        ->expectsOutput('Disabled until the NetBox work is revisited.')
+        ->assertSuccessful();
+
+    Storage::disk('netbox')->assertMissing('servers.json');
+    Http::assertNothingSent();
+});
+
+it('writes the raw netbox set to the gitignored fixture with counts when re-enabled', function () {
     Storage::fake('netbox');
 
     config([
+        'patchmon.netbox.enabled' => true,
         'patchmon.netbox.base_url' => 'https://netbox.test',
         'patchmon.netbox.key' => 'key',
         'patchmon.netbox.token' => 'token',

@@ -19,6 +19,12 @@ class ReportNetbox extends Command
 {
     public function handle(DnsResolver $resolver): int
     {
+        if (! config('patchmon.netbox.enabled')) {
+            $this->info('Disabled until the NetBox work is revisited.');
+
+            return self::SUCCESS;
+        }
+
         $disk = Storage::disk('netbox');
 
         if (! $disk->exists('servers.json')) {

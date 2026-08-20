@@ -13,6 +13,12 @@ class SyncNetbox extends Command
 {
     public function handle(): int
     {
+        if (! config('patchmon.netbox.enabled')) {
+            $this->info('Disabled until the NetBox work is revisited.');
+
+            return self::SUCCESS;
+        }
+
         SyncNetboxServers::dispatch();
 
         return self::SUCCESS;

@@ -18,7 +18,25 @@ beforeEach(function () {
     ));
 });
 
-it('writes a markdown report from the fixture', function () {
+it('declines to run while the netbox work is parked', function () {
+    Storage::disk('netbox')->put('servers.json', json_encode([
+        'devices' => [
+            ['id' => 1, 'url' => 'https://netbox.test/api/dcim/devices/1/', 'name' => 'server1.dept-a'],
+        ],
+        'virtual_machines' => [],
+    ]));
+
+    $exitCode = Artisan::call('netbox:report');
+
+    expect($exitCode)->toBe(0)
+        ->and(Artisan::output())->toContain('Disabled until the NetBox work is revisited.');
+
+    Storage::disk('netbox')->assertMissing('proposed-changes.md');
+});
+
+it('writes a markdown report from the fixture when re-enabled', function () {
+    config(['patchmon.netbox.enabled' => true]);
+
     Storage::disk('netbox')->put('servers.json', json_encode([
         'devices' => [
             ['id' => 1, 'url' => 'https://netbox.test/api/dcim/devices/1/', 'name' => 'server1.dept-a'],
@@ -40,6 +58,8 @@ it('writes a markdown report from the fixture', function () {
 });
 
 it('fails clearly when no fixture has been fetched yet', function () {
+    config(['patchmon.netbox.enabled' => true]);
+
     $exitCode = Artisan::call('netbox:report');
 
     expect($exitCode)->toBe(1)
