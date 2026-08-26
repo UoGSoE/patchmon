@@ -1,39 +1,38 @@
-<div>
+<div class="max-w-4xl">
     <div class="flex items-start justify-between gap-4">
         <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-                @if ($server->alerting_since)
-                    <flux:icon.exclamation-triangle variant="micro" class="text-red-500" />
-                @endif
                 <flux:heading size="xl" level="1">{{ $server->name }}</flux:heading>
-                <flux:badge size="sm" color="{{ $server->os_type->colour() }}">{{ $server->os_type->label() }}</flux:badge>
+                <flux:badge size="sm" inset="top bottom" color="{{ $server->os_type->colour() }}">{{ $server->os_type->label() }}</flux:badge>
             </div>
             @if ($server->description)
                 <flux:text class="mt-2">{{ $server->description }}</flux:text>
             @endif
-            @if ($server->alerting_since)
-                <flux:text size="sm" class="mt-1">
-                    Due {{ $server->alerting_since->diffForHumans() }}
-                </flux:text>
-            @endif
         </div>
 
         <div class="flex gap-2">
-            @if (auth()->user()->is_admin)
-                <flux:button
-                    :href="route('admin.activity.index', ['server' => $server->id])"
-                    icon="clock"
-                    tooltip="View activity log"
-                />
-            @endif
+            <flux:button wire:click="openEdit" icon="pencil-square" aria-label="Edit server" tooltip="Edit" />
 
-            <flux:button wire:click="openEdit" icon="pencil-square" tooltip="Edit" />
-
-            <flux:modal.trigger name="delete-server">
-                <flux:button icon="trash" tooltip="Delete" variant="danger" />
-            </flux:modal.trigger>
+            <flux:dropdown align="end">
+                <flux:button icon="ellipsis-horizontal" aria-label="More actions" />
+                <flux:menu>
+                    @if (auth()->user()->is_admin)
+                        <flux:menu.item :href="route('admin.activity.index', ['server' => $server->id])" icon="clock">Activity log</flux:menu.item>
+                    @endif
+                    <flux:modal.trigger name="delete-server">
+                        <flux:menu.item icon="trash" variant="danger">Delete server</flux:menu.item>
+                    </flux:modal.trigger>
+                </flux:menu>
+            </flux:dropdown>
         </div>
     </div>
+
+    @if ($server->alerting_since)
+        <flux:callout class="mt-4" icon="exclamation-triangle" variant="danger">
+            <flux:callout.heading>Patching overdue</flux:callout.heading>
+            <flux:callout.text>Due {{ $server->alerting_since->diffForHumans() }}.</flux:callout.text>
+        </flux:callout>
+    @endif
 
     @if ($server->isCurrentlySilenced())
         <flux:callout class="mt-4" icon="speaker-x-mark" variant="secondary">
@@ -52,86 +51,98 @@
     @endif
 
     <div class="mt-6 grid gap-6 sm:grid-cols-2">
-        <div>
-            <div class="mt-6 grid gap-6 sm:grid-cols-2">
-                <flux:card>
-                    <flux:heading size="sm">Schedule</flux:heading>
-                    <flux:text class="mt-1">{{ $server->intervalLabel() }}</flux:text>
-                    <flux:text size="sm" class="mt-1">{{ $server->grace_value }} {{ strtolower($server->grace_units->label()) }} grace</flux:text>
-                </flux:card>
+        <flux:card>
+            <flux:heading>Schedule</flux:heading>
+            <flux:text class="mt-1">{{ $server->intervalLabel() }}</flux:text>
+            <flux:text size="sm" class="mt-1">{{ $server->grace_value }} {{ strtolower($server->grace_units->label()) }} grace</flux:text>
+        </flux:card>
 
-                <flux:card>
-                    <flux:heading size="sm">Team</flux:heading>
-                    <flux:text class="mt-1">{{ $server->team?->name ?? 'Unassigned' }}</flux:text>
-                    @if ($server->createdBy)
-                        <flux:text size="sm" class="mt-1">Created by {{ $server->createdBy->full_name ?: $server->createdBy->email }}</flux:text>
-                    @else
-                        <flux:text size="sm" class="mt-1">Added automatically</flux:text>
-                    @endif
-                    @if ($server->location)
-                        <flux:text size="sm" class="mt-1">Location: {{ $server->location }}</flux:text>
-                    @endif
-                </flux:card>
-            </div>
+        <flux:card>
+            <flux:heading>Team</flux:heading>
+            <flux:text class="mt-1">{{ $server->team?->name ?? 'Unassigned' }}</flux:text>
+            @if ($server->createdBy)
+                <flux:text size="sm" class="mt-1">Created by {{ $server->createdBy->full_name ?: $server->createdBy->email }}</flux:text>
+            @else
+                <flux:text size="sm" class="mt-1">Added automatically</flux:text>
+            @endif
+            @if ($server->location)
+                <flux:text size="sm" class="mt-1">Location: {{ $server->location }}</flux:text>
+            @endif
+        </flux:card>
+    </div>
 
-            <div class="mt-6">
-                <flux:heading size="sm">Record-patch URL</flux:heading>
-                <flux:text size="sm">Curl this URL when you patch the server. Treat it like a webhook URL.</flux:text>
-                <flux:input class="mt-2 font-mono" readonly :value="$recordPatchUrl" copyable aria-label="Record-patch URL" />
-                <div class="mt-2 flex items-center justify-between gap-2">
-                    @if ($server->patch_token_provisioned_at)
-                        <flux:text size="sm">Token provisioned {{ $server->patch_token_provisioned_at->format('j M Y') }}</flux:text>
-                    @else
-                        <flux:text size="sm">Regenerate if the URL may have been exposed.</flux:text>
-                    @endif
-                    <flux:modal.trigger name="regenerate-token">
-                        <flux:button size="sm" variant="subtle" icon="arrow-path">Regenerate</flux:button>
-                    </flux:modal.trigger>
-                </div>
+    <flux:separator variant="subtle" class="my-8" />
+
+    <div class="flex flex-col lg:flex-row gap-4 lg:gap-6">
+        <div class="lg:w-80">
+            <flux:heading size="lg" level="2">Record-patch URL</flux:heading>
+            <flux:text class="mt-2">Curl this URL when you patch the server. Treat it like a webhook URL.</flux:text>
+        </div>
+
+        <div class="flex-1">
+            <flux:input class="font-mono" readonly :value="$recordPatchUrl" copyable aria-label="Record-patch URL" />
+            <div class="mt-2 flex items-center justify-between gap-2">
+                @if ($server->patch_token_provisioned_at)
+                    <flux:text size="sm">Token provisioned {{ $server->patch_token_provisioned_at->format('j M Y') }}</flux:text>
+                @else
+                    <flux:text size="sm">Regenerate if the URL may have been exposed.</flux:text>
+                @endif
+                <flux:modal.trigger name="regenerate-token">
+                    <flux:button size="sm" variant="subtle" icon="arrow-path">Regenerate</flux:button>
+                </flux:modal.trigger>
             </div>
         </div>
     </div>
 
-    <flux:separator class="mt-6" />
+    <flux:separator variant="subtle" class="my-8" />
 
-    <div class="mt-6 sm:max-w-1/2">
-        <flux:heading size="sm">Record a patch</flux:heading>
-        <flux:text size="sm">Logs against your account. Defaults to right now.</flux:text>
-        <form wire:submit="recordPatch" class="mt-2 space-y-3">
+    <div class="flex flex-col lg:flex-row gap-4 lg:gap-6">
+        <div class="lg:w-80">
+            <flux:heading size="lg" level="2">Record a patch</flux:heading>
+            <flux:text class="mt-2">Logs against your account. Defaults to right now.</flux:text>
+        </div>
+
+        <form wire:submit="recordPatch" class="flex-1 space-y-6">
             <flux:textarea wire:model="patchNotes" label="Notes (optional)" rows="2" placeholder="Anything you'd want a future colleague to know" />
             <flux:input wire:model="patchedAt" type="datetime-local" label="When" />
-            <flux:button type="submit" variant="primary" icon="check">Record patch</flux:button>
+            <div class="flex justify-end">
+                <flux:button type="submit" variant="primary" icon="check">Record patch</flux:button>
+            </div>
         </form>
     </div>
 
-    <flux:separator class="mt-6" />
+    <flux:separator variant="subtle" class="my-8" />
 
-    <flux:fieldset class="mt-6">
-        <div class="sm:max-w-1/2 space-y-6">
-        <flux:switch wire:model.live="silenced" label="Silenced" description="When silenced, Patchmon won't alert about this server."/>
-        @if ($silenced)
-            <div class="grid gap-3 sm:grid-cols-2">
-                <flux:date-picker
-                    mode="range"
-                    wire:model.live="silenceUntil"
-                    label="Silenced from / until end of"
-                    presets="tomorrow next7Days nextMonth next3Months"
-                />
-                <flux:input wire:model.live.debounce.500ms="silenceReason" label="Reason (optional)" placeholder="Change freeze until term-end" />
-            </div>
-        @endif
+    <div class="flex flex-col lg:flex-row gap-4 lg:gap-6">
+        <div class="lg:w-80">
+            <flux:heading size="lg" level="2">Silencing</flux:heading>
+            <flux:text class="mt-2">When silenced, Patchmon won't alert about this server.</flux:text>
         </div>
-    </flux:fieldset>
 
+        <div class="flex-1 space-y-6">
+            <flux:switch wire:model.live="silenced" label="Silenced" />
+            @if ($silenced)
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <flux:date-picker
+                        mode="range"
+                        wire:model.live="silenceUntil"
+                        label="Silenced from / until end of"
+                        presets="tomorrow next7Days nextMonth next3Months"
+                    />
+                    <flux:input wire:model.live.debounce.500ms="silenceReason" label="Reason (optional)" placeholder="Change freeze until term-end" />
+                </div>
+            @endif
+        </div>
+    </div>
 
-    <flux:separator class="mt-6" />
+    <flux:separator variant="subtle" class="my-8" />
 
-    <div class="mt-8">
-        <flux:heading size="sm">Recent patches</flux:heading>
+    <div>
+        <flux:heading size="lg" level="2">Recent patches</flux:heading>
         @if ($recentPatchEvents->isEmpty())
-            <flux:text class="mt-2">No patches recorded yet.</flux:text>
+            <flux:text class="mt-4">No patches recorded yet.</flux:text>
         @else
-            <flux:table class="mt-2">
+            <flux:table class="mt-4">
                 <flux:table.columns>
                     <flux:table.column>When</flux:table.column>
                     <flux:table.column>By</flux:table.column>
