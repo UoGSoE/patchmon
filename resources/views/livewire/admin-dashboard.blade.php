@@ -1,8 +1,6 @@
 <div class="max-w-5xl">
     @if (auth()->user()->is_admin)
-    <flux:heading size="lg" level="1">Manage</flux:heading>
-
-    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-3">
         <a href="{{ route('admin.teams.index') }}" wire:navigate class="h-full">
             <flux:card class="h-full hover:bg-zinc-50 dark:hover:bg-zinc-700">
                 <flux:heading size="sm">Teams</flux:heading>
@@ -25,43 +23,51 @@
         </a>
     </div>
 
-    <flux:separator class="my-8" />
+    <flux:separator variant="subtle" class="my-8" />
     @endif
 
-    <flux:heading size="xl">Patching overview</flux:heading>
+    <flux:heading size="xl" level="1">Patching overview</flux:heading>
     <flux:text class="mt-2">A quick read on where the estate is.</flux:text>
 
     <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <div class="rounded-lg bg-zinc-100 p-4 dark:bg-zinc-800">
-            <div class="flex h-8 items-center text-sm font-medium text-zinc-600 dark:text-zinc-400">Total servers</div>
-            <div class="text-4xl font-bold text-zinc-900 dark:text-zinc-100">{{ $totalCount }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Total servers</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums">{{ $totalCount }}</flux:heading>
         </div>
 
-        <div class="rounded-lg bg-red-100 p-4 dark:bg-red-900/40">
-            <div class="flex h-8 items-center text-sm font-medium text-red-800 dark:text-red-300">Overdue</div>
-            <div class="text-4xl font-bold text-red-900 dark:text-red-100">{{ $overdueCount }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Overdue</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums text-red-600 dark:text-red-400">{{ $overdueCount }}</flux:heading>
             @if ($overdueCount > 0)
-                <div class="mt-2 flex flex-wrap justify-between gap-x-2 text-xs text-red-800 dark:text-red-300">
-                    <span><span class="font-semibold">1–7d:</span> {{ $overdueSeverityBands['mild'] }}</span>
-                    <span><span class="font-semibold">8–30d:</span> {{ $overdueSeverityBands['moderate'] }}</span>
-                    <span><span class="font-semibold">30+d:</span> {{ $overdueSeverityBands['severe'] }}</span>
+                <div class="mt-2 flex flex-wrap justify-between gap-x-2 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                    <span><span class="font-medium">1-7d:</span> {{ $overdueSeverityBands['mild'] }}</span>
+                    <span><span class="font-medium">8-30d:</span> {{ $overdueSeverityBands['moderate'] }}</span>
+                    <span><span class="font-medium">30+d:</span> {{ $overdueSeverityBands['severe'] }}</span>
                 </div>
             @endif
         </div>
 
-        <div class="rounded-lg bg-amber-100 p-4 dark:bg-amber-900/40">
-            <div class="flex h-8 items-center text-sm font-medium text-amber-800 dark:text-amber-300">Silenced</div>
-            <div class="text-4xl font-bold text-amber-900 dark:text-amber-100">{{ $silencedCount }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Silenced</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums text-amber-600 dark:text-amber-400">{{ $silencedCount }}</flux:heading>
         </div>
 
-        <div class="rounded-lg bg-green-100 p-4 dark:bg-green-900/40">
-            <div class="flex h-8 items-center text-sm font-medium text-green-800 dark:text-green-300">Patched in 30 days</div>
-            <div class="text-4xl font-bold text-green-900 dark:text-green-100">{{ $patchedRecentlyCount }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Patched in 30 days</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums text-green-600 dark:text-green-400">{{ $patchedRecentlyCount }}</flux:heading>
         </div>
 
-        <div class="rounded-lg bg-zinc-100 p-4 dark:bg-zinc-800">
-            <div class="flex h-8 items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                Never checked in
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center gap-1">
+                <flux:text class="font-medium">Never checked in</flux:text>
                 <flux:tooltip toggleable>
                     <flux:button icon="information-circle" size="sm" variant="ghost" aria-label="About never checked in" />
                     <flux:tooltip.content class="max-w-[20rem] space-y-2">
@@ -70,22 +76,22 @@
                     </flux:tooltip.content>
                 </flux:tooltip>
             </div>
-            <div class="text-4xl font-bold text-zinc-900 dark:text-zinc-100">{{ $neverCheckedInCount }}</div>
+            <flux:heading size="xl" class="mt-1 tabular-nums">{{ $neverCheckedInCount }}</flux:heading>
         </div>
     </div>
 
-    <div class="mt-8">
-        <flux:heading size="lg">Overdue servers</flux:heading>
+    <div class="h-8"></div>
+
+    <div>
+        <flux:heading size="lg" level="2">Overdue servers</flux:heading>
 
         @if ($overdueServers->isEmpty())
-            <div class="mt-4 rounded-lg bg-green-100 p-4 dark:bg-green-900/40">
-                <flux:text class="text-green-900 dark:text-green-100">Nothing overdue. Everything's been patched within its window.</flux:text>
-            </div>
+            <flux:callout icon="check-circle" color="green" class="mt-4" text="Nothing overdue. Everything's been patched within its window." />
         @else
-            <flux:table class="">
+            <flux:table class="mt-4">
                 <flux:table.columns>
                     <flux:table.column>Server</flux:table.column>
-                    <flux:table.column>Team</flux:table.column>
+                    <flux:table.column class="max-md:hidden">Team</flux:table.column>
                     <flux:table.column>Overdue</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
@@ -94,7 +100,7 @@
                             <flux:table.cell>
                                 <flux:link :href="route('servers.show', $server)" wire:navigate>{{ $server->name }}</flux:link>
                             </flux:table.cell>
-                            <flux:table.cell>{{ $server->team->name }}</flux:table.cell>
+                            <flux:table.cell class="max-md:hidden">{{ $server->team->name }}</flux:table.cell>
                             <flux:table.cell>
                                 @if ($server->alerting_since)
                                     Alerting since {{ $server->alerting_since->format('j M Y') }}
@@ -110,9 +116,11 @@
     </div>
 
     @if ($teamRows->isNotEmpty())
-        <div class="mt-8">
+        <div class="h-8"></div>
+
+        <div>
             <div class="flex items-center justify-between">
-                <flux:heading size="lg">By team</flux:heading>
+                <flux:heading size="lg" level="2">By team</flux:heading>
                 <flux:radio.group wire:model.live="mode" variant="segmented" size="sm">
                     <flux:radio value="percent" label="Percent" />
                     <flux:radio value="absolute" label="Absolute" />
@@ -123,8 +131,8 @@
                 <flux:table.columns>
                     <flux:table.column>Team</flux:table.column>
                     <flux:table.column align="end">Overdue</flux:table.column>
-                    <flux:table.column align="end">Silenced</flux:table.column>
-                    <flux:table.column align="end">Patched 30d</flux:table.column>
+                    <flux:table.column align="end" class="max-md:hidden">Silenced</flux:table.column>
+                    <flux:table.column align="end" class="max-md:hidden">Patched 30d</flux:table.column>
                     <flux:table.column align="end">Total</flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
@@ -132,9 +140,9 @@
                         <flux:table.row wire:key="team-row-{{ $row['team']->id }}">
                             <flux:table.cell>{{ $row['team']->name }}</flux:table.cell>
                             @foreach (['overdue', 'silenced', 'patched_30d'] as $column)
-                                <flux:table.cell align="end">
+                                <flux:table.cell align="end" :class="$column === 'overdue' ? '' : 'max-md:hidden'">
                                     @if ($row["{$column}_is_worst"])
-                                        <flux:badge color="amber" size="sm">
+                                        <flux:badge color="amber" size="sm" inset="top bottom">
                                             @if ($mode === 'percent')
                                                 {{ $row["{$column}_pct"] }}%
                                             @else
@@ -159,11 +167,14 @@
     @endif
 
     @if ($totalCount > 0)
-        <div class="mt-8">
-            <flux:heading size="lg">Estate freshness</flux:heading>
+        <div class="h-8"></div>
+
+        <div>
+            <flux:heading size="lg" level="2">Estate freshness</flux:heading>
             <flux:text class="mt-2">When every server was last patched.</flux:text>
 
-            <div class="mt-4 flex h-6 w-full overflow-hidden rounded-lg">
+            <div class="mt-4 flex h-6 w-full overflow-hidden rounded-lg" role="img"
+                 aria-label="Last patched: {{ collect($postureSegments)->map(fn ($segment) => $segment['label'].': '.$postureBuckets[$segment['key']])->implode(', ') }}">
                 @foreach ($postureSegments as $segment)
                     @if ($postureBuckets[$segment['key']] > 0)
                         <div class="{{ $segment['colour'] }}"
@@ -178,8 +189,8 @@
                     <div class="flex items-center gap-2 flex-1">
                         <span class="inline-block size-3 rounded-full {{ $segment['colour'] }}"></span>
                         <div>
-                            <div class="text-sm text-zinc-700 dark:text-zinc-300">{{ $segment['label'] }}</div>
-                            <div class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{{ $postureBuckets[$segment['key']] }}</div>
+                            <flux:text size="sm">{{ $segment['label'] }}</flux:text>
+                            <flux:heading size="lg" class="tabular-nums">{{ $postureBuckets[$segment['key']] }}</flux:heading>
                         </div>
                     </div>
                 @endforeach
@@ -187,9 +198,11 @@
         </div>
     @endif
 
-    <div class="mt-8">
+    <div class="h-8"></div>
+
+    <flux:card>
         <div class="flex items-center justify-between">
-            <flux:heading size="lg">Overdue trend</flux:heading>
+            <flux:heading size="lg" level="2">Overdue trend</flux:heading>
             <flux:radio.group wire:model.live="trendRange" variant="segmented" size="sm">
                 <flux:radio value="year" label="Year" />
                 <flux:radio value="6months" label="6 months" />
@@ -223,10 +236,12 @@
         @else
             <flux:text class="mt-4">Not enough history yet — the trend appears once a few daily snapshots have been collected.</flux:text>
         @endif
-    </div>
+    </flux:card>
 
-    <div class="mt-8">
-        <flux:heading size="lg">Overdue: now vs the past</flux:heading>
+    <div class="h-8"></div>
+
+    <flux:card variant="soft">
+        <flux:heading size="lg" level="2">Overdue: now vs the past</flux:heading>
         <flux:text class="mt-2">Today's overdue percentage next to a month, quarter and year ago.</flux:text>
 
         @if (count($comparisonBars) > 0)
@@ -256,5 +271,5 @@
         @else
             <flux:text class="mt-4">Not enough history yet — comparisons appear once daily snapshots have been collected.</flux:text>
         @endif
-    </div>
+    </flux:card>
 </div>

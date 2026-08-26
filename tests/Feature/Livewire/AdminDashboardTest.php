@@ -198,8 +198,8 @@ it('breaks the overdue total into 1–7 / 8–30 / 30+ day severity bands on the
             'moderate' => 0,
             'severe' => 1,
         ])
-        ->assertSee('1–7')
-        ->assertSee('8–30')
+        ->assertSee('1-7')
+        ->assertSee('8-30')
         ->assertSee('30+');
 });
 
