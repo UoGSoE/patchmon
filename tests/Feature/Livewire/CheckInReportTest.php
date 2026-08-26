@@ -1,8 +1,10 @@
 <?php
 
+use App\Livewire\CheckInReport;
 use App\Models\CheckIn;
 use App\Models\Server;
 use App\Models\User;
+use Livewire\Livewire;
 
 it('shows reporting servers with the facts from their latest check-in', function () {
     $staff = User::factory()->create(['is_staff' => true]);
@@ -57,6 +59,53 @@ it('lists a server as gone quiet when it has not checked in for the threshold', 
         ->assertOk()
         ->assertSeeText('Gone quiet')
         ->assertSeeText('forgotten.example.ac.uk');
+});
+
+it('paginates the reporting servers fifty at a time', function () {
+    $staff = User::factory()->create(['is_staff' => true]);
+
+    foreach (range(1, 51) as $i) {
+        $server = Server::factory()->create([
+            'name' => sprintf('node-%03d.example.ac.uk', $i),
+            'last_checkin_at' => now()->subHours(2),
+        ]);
+        CheckIn::factory()->for($server)->create([
+            'created_at' => now()->subHours(2),
+            'payload' => ['packages' => ['manager' => 'apt', 'pending_count' => 0, 'pending_security_count' => 0]],
+        ]);
+    }
+
+    Livewire::actingAs($staff)
+        ->test(CheckInReport::class)
+        ->assertSee('node-001.example.ac.uk')
+        ->assertDontSee('node-051.example.ac.uk')
+        ->call('nextPage')
+        ->assertSee('node-051.example.ac.uk')
+        ->assertDontSee('node-001.example.ac.uk');
+});
+
+it('lets the user change how many reporting servers are shown per page', function () {
+    $staff = User::factory()->create(['is_staff' => true]);
+
+    foreach (range(1, 30) as $i) {
+        $server = Server::factory()->create([
+            'name' => sprintf('node-%03d.example.ac.uk', $i),
+            'last_checkin_at' => now()->subHours(2),
+        ]);
+        CheckIn::factory()->for($server)->create([
+            'created_at' => now()->subHours(2),
+            'payload' => ['packages' => ['manager' => 'apt', 'pending_count' => 0, 'pending_security_count' => 0]],
+        ]);
+    }
+
+    Livewire::actingAs($staff)
+        ->test(CheckInReport::class)
+        ->set('perPage', '25')
+        ->assertSee('node-025.example.ac.uk')
+        ->assertDontSee('node-026.example.ac.uk')
+        ->set('perPage', 'all')
+        ->assertSee('node-026.example.ac.uk')
+        ->assertSee('node-030.example.ac.uk');
 });
 
 it('refuses non-staff users with a 403', function () {

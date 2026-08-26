@@ -1,30 +1,38 @@
-<div class="max-w-6xl">
+<div class="max-w-7xl">
     <flux:heading size="xl" level="1">Check-ins</flux:heading>
     <flux:text class="mt-2">What the servers themselves reported at their last daily check-in. Servers needing security updates come to the top.</flux:text>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
-            <div class="flex h-8 items-center text-sm font-medium text-zinc-600 dark:text-zinc-400">Reporting</div>
-            <div class="text-4xl font-bold text-zinc-900 dark:text-zinc-100">{{ $reportingServers->count() }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Reporting</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums">{{ $reportingServers->total() }}</flux:heading>
         </div>
-        <div class="rounded-lg bg-amber-100 p-4 dark:bg-amber-950/60">
-            <div class="flex h-8 items-center text-sm font-medium text-amber-800 dark:text-amber-300">Gone quiet ({{ \App\Livewire\CheckInReport::GONE_QUIET_DAYS }}+ days)</div>
-            <div class="text-4xl font-bold text-amber-900 dark:text-amber-100">{{ $quietServers->count() }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Gone quiet ({{ \App\Livewire\CheckInReport::GONE_QUIET_DAYS }}+ days)</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums text-amber-600 dark:text-amber-400">{{ $quietServers->count() }}</flux:heading>
         </div>
-        <div class="rounded-lg bg-zinc-100 p-4 dark:bg-zinc-900">
-            <div class="flex h-8 items-center text-sm font-medium text-zinc-600 dark:text-zinc-400">Never checked in</div>
-            <div class="text-4xl font-bold text-zinc-900 dark:text-zinc-100">{{ $neverCheckedInCount }}</div>
+        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-700">
+            <div class="flex h-8 items-center">
+                <flux:text class="font-medium">Never checked in</flux:text>
+            </div>
+            <flux:heading size="xl" class="mt-1 tabular-nums">{{ $neverCheckedInCount }}</flux:heading>
         </div>
     </div>
 
     @if ($quietServers->isNotEmpty())
-        <flux:heading size="lg" class="mt-8">Gone quiet</flux:heading>
-        <flux:text size="sm" class="mt-1">No check-in for {{ \App\Livewire\CheckInReport::GONE_QUIET_DAYS }} days or more. Probably decommissioned, possibly a broken agent - worth a human look either way.</flux:text>
+        <div class="h-8"></div>
+
+        <flux:heading size="lg" level="2">Gone quiet</flux:heading>
+        <flux:text class="mt-2">No check-in for {{ \App\Livewire\CheckInReport::GONE_QUIET_DAYS }} days or more. Probably decommissioned, possibly a broken agent - worth a human look either way.</flux:text>
 
         <flux:table class="mt-4">
             <flux:table.columns>
                 <flux:table.column>Server</flux:table.column>
-                <flux:table.column>Team</flux:table.column>
+                <flux:table.column class="max-md:hidden">Team</flux:table.column>
                 <flux:table.column>Last heard from</flux:table.column>
             </flux:table.columns>
             <flux:table.rows>
@@ -33,9 +41,9 @@
                         <flux:table.cell>
                             <flux:link :href="route('servers.show', $server)" wire:navigate>{{ $server->name }}</flux:link>
                         </flux:table.cell>
-                        <flux:table.cell>{{ $server->team?->name ?? 'Unassigned' }}</flux:table.cell>
+                        <flux:table.cell class="max-md:hidden">{{ $server->team?->name ?? 'Unassigned' }}</flux:table.cell>
                         <flux:table.cell>
-                            <flux:badge color="amber" size="sm">{{ $server->last_checkin_at->diffForHumans() }}</flux:badge>
+                            <flux:badge color="amber" size="sm" inset="top bottom">{{ $server->last_checkin_at->diffForHumans() }}</flux:badge>
                         </flux:table.cell>
                     </flux:table.row>
                 @endforeach
@@ -43,18 +51,28 @@
         </flux:table>
     @endif
 
-    <flux:heading size="lg" class="mt-8">Reporting servers</flux:heading>
+    <div class="h-8"></div>
 
-    <flux:table class="mt-4">
+    <div class="flex items-center justify-between gap-4">
+        <flux:heading size="lg" level="2">Reporting servers</flux:heading>
+        <flux:select wire:model.live="perPage" aria-label="Results per page" size="sm" class="w-fit">
+            <flux:select.option value="25">25 per page</flux:select.option>
+            <flux:select.option value="50">50 per page</flux:select.option>
+            <flux:select.option value="100">100 per page</flux:select.option>
+            <flux:select.option value="all">Show all</flux:select.option>
+        </flux:select>
+    </div>
+
+    <flux:table :paginate="$reportingServers" class="mt-4">
         <flux:table.columns>
             <flux:table.column>Server</flux:table.column>
-            <flux:table.column>Team</flux:table.column>
+            <flux:table.column class="max-md:hidden">Team</flux:table.column>
             <flux:table.column>Last check-in</flux:table.column>
-            <flux:table.column>Security updates pending</flux:table.column>
-            <flux:table.column>Updates pending</flux:table.column>
-            <flux:table.column>Updated today</flux:table.column>
-            <flux:table.column>Services</flux:table.column>
-            <flux:table.column>Containers</flux:table.column>
+            <flux:table.column align="end">Security updates</flux:table.column>
+            <flux:table.column align="end" class="max-md:hidden">Updates pending</flux:table.column>
+            <flux:table.column align="end" class="max-md:hidden">Updated today</flux:table.column>
+            <flux:table.column align="end" class="max-xl:hidden">Services</flux:table.column>
+            <flux:table.column align="end" class="max-xl:hidden">Containers</flux:table.column>
         </flux:table.columns>
         <flux:table.rows>
             @forelse ($reportingServers as $server)
@@ -62,19 +80,19 @@
                     <flux:table.cell>
                         <flux:link :href="route('servers.show', $server)" wire:navigate>{{ $server->name }}</flux:link>
                     </flux:table.cell>
-                    <flux:table.cell>{{ $server->team?->name ?? 'Unassigned' }}</flux:table.cell>
+                    <flux:table.cell class="max-md:hidden">{{ $server->team?->name ?? 'Unassigned' }}</flux:table.cell>
                     <flux:table.cell>{{ $server->last_checkin_at->diffForHumans() }}</flux:table.cell>
-                    <flux:table.cell>
+                    <flux:table.cell align="end">
                         @if ($server->latestCheckIn->pendingSecurityCount() > 0)
-                            <flux:badge color="red" size="sm">{{ $server->latestCheckIn->pendingSecurityCount() }}</flux:badge>
+                            <flux:badge color="red" size="sm" inset="top bottom">{{ $server->latestCheckIn->pendingSecurityCount() }}</flux:badge>
                         @else
-                            <flux:badge color="green" size="sm">0</flux:badge>
+                            <span class="text-zinc-400">0</span>
                         @endif
                     </flux:table.cell>
-                    <flux:table.cell>{{ $server->latestCheckIn->pendingCount() }}</flux:table.cell>
-                    <flux:table.cell>{{ $server->latestCheckIn->updatedTodayCount() }}</flux:table.cell>
-                    <flux:table.cell>{{ $server->latestCheckIn->serviceCount() }}</flux:table.cell>
-                    <flux:table.cell>{{ $server->latestCheckIn->containerCount() }}</flux:table.cell>
+                    <flux:table.cell align="end" class="max-md:hidden">{{ $server->latestCheckIn->pendingCount() }}</flux:table.cell>
+                    <flux:table.cell align="end" class="max-md:hidden">{{ $server->latestCheckIn->updatedTodayCount() }}</flux:table.cell>
+                    <flux:table.cell align="end" class="max-xl:hidden">{{ $server->latestCheckIn->serviceCount() }}</flux:table.cell>
+                    <flux:table.cell align="end" class="max-xl:hidden">{{ $server->latestCheckIn->containerCount() }}</flux:table.cell>
                 </flux:table.row>
             @empty
                 <flux:table.row>
