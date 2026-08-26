@@ -35,7 +35,7 @@
             <flux:tab name="neverCheckedIn">Never checked in</flux:tab>
         </flux:tabs>
 
-        <div class="mt-4 flex flex-wrap items-center gap-2">
+        <div class="mt-4 flex flex-wrap items-center gap-2" x-data="{ showFilters: @js($osFilter !== '' || $teamFilter !== '' || $silencedFilter !== '') }">
             <flux:input
                 wire:model.live.debounce.300ms="filter"
                 placeholder="Filter by name, description, or location"
@@ -43,27 +43,29 @@
                 aria-label="Filter servers"
                 clearable
                 size="sm"
-                class="max-w-96"
+                class="flex-1 md:flex-none max-w-96"
             />
-            <flux:select wire:model.live="osFilter" placeholder="Any OS" aria-label="Filter by OS" size="sm" class="w-fit">
+            <flux:toggle x-model="showFilters" icon="funnel" tooltip="Show filters" size="sm" class="md:hidden" />
+            <div class="basis-full md:hidden" x-show="showFilters"></div>
+            <flux:select wire:model.live="osFilter" placeholder="Any OS" aria-label="Filter by OS" size="sm" class="w-fit" x-bind:class="showFilters ? '' : 'max-md:hidden'">
                 <flux:select.option value="">Any OS</flux:select.option>
                 @foreach ($osTypeOptions as $os)
                     <flux:select.option value="{{ $os->value }}">{{ $os->label() }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model.live="teamFilter" placeholder="Any team" aria-label="Filter by team" size="sm" class="w-fit">
+            <flux:select wire:model.live="teamFilter" placeholder="Any team" aria-label="Filter by team" size="sm" class="w-fit" x-bind:class="showFilters ? '' : 'max-md:hidden'">
                 <flux:select.option value="">Any team</flux:select.option>
                 @foreach ($allTeams as $team)
                     <flux:select.option value="{{ $team->id }}">{{ $team->name }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model.live="silencedFilter" aria-label="Filter by status" size="sm" class="w-fit">
+            <flux:select wire:model.live="silencedFilter" aria-label="Filter by status" size="sm" class="w-fit" x-bind:class="showFilters ? '' : 'max-md:hidden'">
                 <flux:select.option value="">Silenced &amp; active</flux:select.option>
                 <flux:select.option value="active">Active only</flux:select.option>
                 <flux:select.option value="silenced">Silenced only</flux:select.option>
             </flux:select>
-            <flux:spacer />
-            <flux:select wire:model.live="perPage" aria-label="Results per page" size="sm" class="w-fit">
+            <flux:spacer class="max-md:hidden" />
+            <flux:select wire:model.live="perPage" aria-label="Results per page" size="sm" class="w-fit" x-bind:class="showFilters ? '' : 'max-md:hidden'">
                 <flux:select.option value="25">25 per page</flux:select.option>
                 <flux:select.option value="50">50 per page</flux:select.option>
                 <flux:select.option value="100">100 per page</flux:select.option>
