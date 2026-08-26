@@ -39,3 +39,4 @@ yarn-error.log
 PLAN.md
 test_servers.xlsx
 /token.txt
+/.playwright-cli
